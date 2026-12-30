@@ -43,8 +43,11 @@ public class LevelControllerBase : MonoBehaviour {
 								//What we could actually start doing now is loading our other scene in the background...I'm not sure just how that'll work however, so for the moment fuck it, lets get it working!
 	}
 
+	//PROBLEM: We've done away with the ground
 	public Vector3 getTerrainHeightAtPoint(Vector3 point)
 	{
+		return point;
+		/*
 		RaycastHit hit;
 		LayerMask maskGround = 0x01 << LayerMask.NameToLayer("Ground");	//We only want to cast against the terrain
 		// Does the ray intersect any objects excluding the player layer
@@ -61,5 +64,6 @@ public class LevelControllerBase : MonoBehaviour {
 			//Debug.Log("Did not Hit");
 		}
 		return point;   //Assume we didn't find anything so lets go ahead
+		*/
 	}
 }

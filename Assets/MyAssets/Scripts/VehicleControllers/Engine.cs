@@ -15,8 +15,11 @@ public class Engine : MonoBehaviour {
 
 	//this will send through a float from the aircraft which is indicitive of what noise we should be making...
 	public void setPitch(float newPitch) {
-		engineSound.pitch = Mathf.Lerp (pitchMin, pitchMax, newPitch);
-		currentPitch = Mathf.Lerp (pitchMin, pitchMax, newPitch);
+		if (engineSound)
+		{
+			engineSound.pitch = Mathf.Lerp(pitchMin, pitchMax, newPitch);
+			currentPitch = Mathf.Lerp(pitchMin, pitchMax, newPitch);
+		}
 	}
 
 	void Update() {

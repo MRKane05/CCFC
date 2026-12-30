@@ -4,6 +4,7 @@ using System.Collections;
 //The base class for anything that's...well shootable
 public class Actor : MonoBehaviour {
 	public MissionEventObject owner;
+	public GameObject vehicleModelPrefab;
 	//A little bit of target handling stuff :)
 	public float targetViewDistance = 3f;
 	public int targetValue = 1; //Higher number means a higher priority target
@@ -104,6 +105,10 @@ public class Actor : MonoBehaviour {
     {
 
     }
+
+	public virtual void spawnVechicleModel()
+	{
+	}
 
 
 	public virtual void gradeSkill(float factor) {

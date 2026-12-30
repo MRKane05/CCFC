@@ -4,8 +4,17 @@ using System.Collections;
 //we're extending this a little to be able to handle anything that's positioned on screen
 public class NGUI_ObjectTracker : MonoBehaviour {
 	
-	public Camera NGUICamera, gameCamera;
+	public Camera gameCamera;
 	public GameObject trackingObject; //should be private I suppose...
+	public RectTransform rectTrans;
+
+	void Start()
+    {
+		if (!rectTrans)
+        {
+			rectTrans = transform.parent.GetComponent<RectTransform>();
+        }
+    }
 
 	public virtual GameObject trackObject {
 		get { return trackingObject; }
@@ -23,10 +32,11 @@ public class NGUI_ObjectTracker : MonoBehaviour {
 				thisTran.gameObject.SetActive(false);
 		}
 	}
-	
-	
+
+
 	//position our sight visually.
-	public void positionObject() {
+	public void positionObject()
+	{
 		// Get screen location of node
 		Vector3 screenPos = gameCamera.WorldToScreenPoint(trackingObject.transform.position);
 
@@ -35,8 +45,10 @@ public class NGUI_ObjectTracker : MonoBehaviour {
 			thisTran.gameObject.SetActive(screenPos.z > 0);
 
 		screenPos.z = 0F;
+		Vector2 localPoint;
+		RectTransformUtility.ScreenPointToLocalPointInRectangle(rectTrans, screenPos, gameCamera, out localPoint);
 
 		// Move to node
-		transform.position = NGUICamera.ScreenToWorldPoint(screenPos);
+		transform.position = localPoint; // NGUICamera.ScreenToWorldPoint(screenPos);
 	}
 }

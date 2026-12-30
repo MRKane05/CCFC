@@ -66,7 +66,8 @@ public class NGUI_firingTracker : NGUI_ObjectTracker {
 		screenPos.z = 0F;
 		
 		// Move to node
-		transform.position = NGUICamera.ScreenToWorldPoint(screenPos);
+		//PROBLEM: UI Script needs fixed
+		transform.position = gameCamera.ScreenToWorldPoint(screenPos);
 	}
 
 

@@ -23,7 +23,6 @@ public class AircraftController : Actor {
 	public SecondaryWeapon_Base attachedSecondary;
 	public float cannon_refire = 0.2f;
 	float lastCannonFireTime = 0;
-	int cannon_current = 0;
 	public bool bCanFireCannons = true;
 	[Space]
 	public ActorController ourPlayerController; //we get a feed from this sent through to the UpdateInput.
@@ -31,6 +30,7 @@ public class AircraftController : Actor {
 												//public float pitch, roll, yaw, throttleControl; //treated differently depending on the control scheme
 												//public bool bControlArcade=false;
 												//these wil
+	public AircraftModel attachedModel;
 	#region Aircraft Properties For Player Control
 	public float mass = 7;
 	public float OverdriveAirSpeed = 10f;
@@ -47,7 +47,7 @@ public class AircraftController : Actor {
 	float throttle = 0.75F, gravity = 7, thrustPower = 30f, throttleAcceleration = 0.5F; //this is a consideration on our AirSpeed, this is what we should be tending toward given that the likes of gravity etc. aren't acting upon us...
 	float thrust = 8;
 	float enginePitchMin = 0.6f, enginePitchMax = 1.4f;
-	Engine[] engines; //well this is either as simple or as complicated as we want to make it really...
+	//Engine[] engines; //well this is either as simple or as complicated as we want to make it really...
 
 	//d_ functions (death)
 	float d_time = float.MaxValue; //the point where we'll go bang (as set when damage is taken)
@@ -66,6 +66,8 @@ public class AircraftController : Actor {
 
 	//AI end stuff
 	Quaternion Rotation;
+
+	public List<Color> aircraftColor = new List<Color>(); //This'll need expanded and elaborated upon
 
 	//public Collider groundCollider; //our ground plane that we could be contacting with.
 
@@ -206,6 +208,7 @@ public class AircraftController : Actor {
 	public override void DoStart()
 	{
 		base.DoStart();
+		spawnVechicleModel();
 		doVehicleSetup();
 		if (ourPlayerController)
 			ourPlayerController.AddHealth(health);
@@ -214,7 +217,24 @@ public class AircraftController : Actor {
 			GrabPlayerVehicleStats();
 	}
 
-	public void GrabPlayerVehicleStats()
+    public override void spawnVechicleModel()
+    {
+        base.spawnVechicleModel();
+		if (AircraftModel)
+        {
+			Destroy(AircraftModel);
+        }
+
+		//We want to spawn the model we've been given to do so. For the moment it's a referenced model
+		AircraftModel = Instantiate(vehicleModelPrefab) as GameObject;
+		AircraftModel.transform.SetParent(gameObject.transform);
+		AircraftModel.transform.localPosition = Vector3.zero;
+		AircraftModel.transform.localRotation = Quaternion.identity;
+
+		attachedModel = AircraftModel.GetComponent<AircraftModel>();
+    }
+
+    public void GrabPlayerVehicleStats()
     {
 		//PROBLEM: This setup is a mess an sorely needs refactored
 
@@ -255,7 +275,10 @@ public class AircraftController : Actor {
 		}
 	}
 
+
+
 	public virtual void doVehicleSetup() {
+
 
 		//because the parent script stuff isn't working...?
 		hitEffect = gameObject.GetComponentInChildren<Emitter_Hit>();
@@ -266,19 +289,13 @@ public class AircraftController : Actor {
 		speed = MaxAirSpeed * throttle; //get this setup for the kickoff.
 		ourCameraObject = Camera.main.gameObject; //used for arcade controls.
 
-		ourGunMP = new AttachedGun[CannonEmpties.Length];
-		for (int i=0; i<ourGunMP.Length; i++) {
-			ourGunMP[i]=CannonEmpties[i].GetComponent<AttachedGun>();
-			ourGunMP[i].baseVehicle = gameObject;
-			ourGunMP[i].setController(this);
-		}
-
-		engines = gameObject.GetComponentsInChildren<Engine>(); //gets all of these...
-
-		//set up our stuff for the textures etc.
-		//really we should have only one material...
-		if (AircraftMesh)
-			ourMat = AircraftMesh.GetComponent<Renderer>().material; //and make a dupe of it
+		//So we need to spawn the aircraft model that we'll use and pass through the necessary setup information
+		if (attachedModel)
+        {
+			attachedModel.DoVehicleSetup(this);
+			attachedModel.setAircraftColor(aircraftColor[Random.Range(0, aircraftColor.Count)]);
+        }
+		
 	}
 
 	float PlayerSpeedChange(float targetSpeed, bool bDoingBoost)
@@ -371,10 +388,8 @@ public class AircraftController : Actor {
 		if (bFiring && Time.time > lastCannonFireTime + cannon_refire && bCanFireCannons)
         {
 			lastCannonFireTime = Time.time;
-			ourGunMP[cannon_current].doFireEffect();
-			cannon_current++;
-			cannon_current = cannon_current % ourGunMP.Length;
-        }
+			attachedModel.FireCannons(); //This needs to be sent through to the AircraftModel to be handled there
+		}
 
 		if (isNPC)
 		{
@@ -410,10 +425,11 @@ public class AircraftController : Actor {
 			speed = Mathf.Clamp(speed + PlayerSpeedChange(targetSpeed, throttleControl > 0.5f) * Time.deltaTime, 0, OverdriveAirSpeed);	//Why do we have the 1.2f here?
 		}
 		
-
+		/*
 		for (int i=0; i< engines.Length; i++) {
 			engines[i].setPitch(((speed-StallSpeed)/((MaxAirSpeed-StallSpeed))+throttle)*0.5f); //almost doesn't seem dynamic enough...
-		}
+		}*/
+		attachedModel.SetEnginePitch(((speed - StallSpeed) / ((MaxAirSpeed - StallSpeed)) + throttle) * 0.5f);
 
 		//Handle our aircraft control - ie turning.
 		if (!isNPC) {
@@ -466,6 +482,26 @@ public class AircraftController : Actor {
 		//for our ground stuff...
 
 	}
+
+	//Essentially this is just something to check and see if we've gone outside of our allocated flightbox
+	public bool checkFlightBox()
+    {
+		//Somewhere I need to define a valid flightbox area, but we'll make the player one slightly larger than the AI one so that the AI doesn't end up getting outside of where the player can go
+		if (!isNPC)
+        {
+			if (Mathf.Abs(gameObject.transform.position.x) > 300 || Mathf.Abs(gameObject.transform.position.y) > 250 || Mathf.Abs(gameObject.transform.position.z) > 300)
+            {
+				return true;
+            }
+        } else
+        {		//And the AI flight control box (which will be somehow implemented)
+			if (Mathf.Abs(gameObject.transform.position.x) > 300-20 || Mathf.Abs(gameObject.transform.position.y) > 250-20 || Mathf.Abs(gameObject.transform.position.z) > 300-20)
+			{
+				return true;
+			}
+		}
+		return false;
+    }
 
 	//this works fine for doing player ground contact but it's a bit much for the AI I think.
 	public void checkGroundContacts() {

@@ -3,7 +3,7 @@
 	Properties
 	{
 		_MainTex ("Texture", 2D) = "white" {}
-		_AircraftCol ("Aircraft Color", Color) = (0, 1, 0, 1)
+		//_AircraftCol ("Aircraft Color", Color) = (0, 1, 0, 1)
 		_ShadingSteps("Shading Steps", float) = 4
 	}
 	SubShader
@@ -42,7 +42,7 @@
 			sampler2D _MainTex;
 			float4 _MainTex_ST;
 			float _ShadingSteps;
-			fixed4 _AircraftCol;
+			//fixed4 _AircraftCol;
 			
 			v2f vert (appdata v)
 			{
@@ -61,7 +61,7 @@
 			{
 				// sample the texture
 				fixed4 col = tex2D(_MainTex, i.uv);
-			col.rgb = lerp(_AircraftCol.rgb, col.rgb, col.a);
+				//col.rgb = lerp(_AircraftCol.rgb, col.rgb, col.a);
 				//Graduate and apply our lighting
 				float shading = (floor(i.nl * _ShadingSteps + 0.5f) / _ShadingSteps);
 				col.rgb = col.rgb * shading;
@@ -69,7 +69,7 @@
 				// apply fog
 				UNITY_APPLY_FOG(i.fogCoord, col);
 				//return fixed4(shading, shading, shading, 1.0);
-				
+				//col.rgb = float3(shading, shading, shading);
 				return col;
 			}
 			ENDCG

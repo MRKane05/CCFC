@@ -3,8 +3,8 @@
 	Properties
 	{
 		_Color("Outline Color", Color) = (0,0,0,1)
-		_Outline("Outline width", Range(.002, 0.1)) = .005
-		_MainTex ("Texture", 2D) = "white" {}
+		_Outline("Outline width", Range(.001, 0.01)) = .005
+		//_MainTex ("Texture", 2D) = "white" {}
 	}
 	SubShader
 	{
@@ -34,16 +34,16 @@
 
 			struct v2f
 			{
-				float2 uv : TEXCOORD0;
+				//float2 uv : TEXCOORD0;
 				UNITY_FOG_COORDS(1)
 				float4 vertex : SV_POSITION;
 			};
 
-			sampler2D _MainTex;
-			float4 _MainTex_ST;
+			//sampler2D _MainTex;
+			//float4 _MainTex_ST;
 			fixed4 _Color;
 			float _Outline;
-			
+			/*
 			v2f vert (appdata v)
 			{
 				v2f o;
@@ -51,11 +51,29 @@
 				float3 norm = mul((float3x3)UNITY_MATRIX_IT_MV, v.normal);
 				float2 offset = TransformViewToProjection(norm.xy);
 
-				o.vertex.xy += offset * o.vertex.z * _Outline;
+				o.vertex.xy += offset * clamp(o.vertex.w, 0.0, 5.0) * _Outline;
 				//o.vertex.xyz += norm.xyz * _Outline;
 
-				o.uv = TRANSFORM_TEX(v.uv, _MainTex);
+				//o.uv = TRANSFORM_TEX(v.uv, _MainTex);
 				UNITY_TRANSFER_FOG(o,o.vertex);
+				return o;
+			}*/
+
+			
+			v2f vert (appdata v)
+			{
+				v2f o;
+
+				// Move to view space, push out along the view-space normal, then project
+				float4 viewPos = mul(UNITY_MATRIX_MV, v.vertex);
+				float3 viewNormal = normalize(mul((float3x3)UNITY_MATRIX_IT_MV, v.normal));
+
+				// Scale by distance so the outline keeps the same apparent width on screen
+				float dist = -viewPos.z; // -clamp(viewPos.z, 0.0f, 10.0f);
+				viewPos.xyz += viewNormal * _Outline * dist;
+
+				o.vertex = mul(UNITY_MATRIX_P, viewPos);
+				UNITY_TRANSFER_FOG(o, o.vertex);
 				return o;
 			}
 			

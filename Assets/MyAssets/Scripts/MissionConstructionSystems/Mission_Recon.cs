@@ -26,22 +26,14 @@ public class Mission_Recon : MissionConstructionBase {
         levelStartTime = Time.time;
         int targetRconPoints = Random.Range(3, 7);
 
-        ((LevelController)LevelControllerBase.Instance).AddWingmen();
 
-        //List<Vector3> ReconOffsets = AddReconPoints(targetRconPoints);
-        /*
-        List<Vector3> spawnPoints = PointDistributor.PointDistributor.DistributePointsAroundPlayer(
-            playerPosition,
-            numPoints: 10,
-            maxRadius: 20f,
-            minRadius: 3f,
-            minDistanceBetweenPoints: 2f);
-        */
+
         //For the moment lets just generate in a crooked line...
-        Vector3 newPosition = PlayerController.Instance.transform.position;
+        Vector3 newPosition = Vector3.zero; // PlayerController.Instance.transform.position;
         float flatAngle = Random.Range(0, 360);
         Range pointDistance = new Range(30, 70);
         List<Vector3> linearReconPoints = new List<Vector3>();
+        //PROBLEM: we need to make sure that these stay within a set of bounds so that we don't force the player to go outside of the play area
         for (int i = 0; i < targetRconPoints; i++)
         {
             newPosition += Quaternion.AngleAxis(flatAngle, Vector3.up) * Vector3.forward * pointDistance.GetRandom();
@@ -49,8 +41,36 @@ public class Mission_Recon : MissionConstructionBase {
             flatAngle += Random.Range(-90, 90);
         }
 
+        //So to keep everything within bounds I think the best way is to filter through this list and see if it can be positioned better
+        float xMin = float.MaxValue;
+        float xMax = float.MinValue;
+        float zMin = float.MaxValue;
+        float zMax = float.MinValue;
+
+        for (int i = 0; i < linearReconPoints.Count; i++)
+        {
+            xMin = Mathf.Min(xMin, linearReconPoints[i].x);
+            xMax = Mathf.Max(xMax, linearReconPoints[i].x);
+
+            zMin = Mathf.Min(zMin, linearReconPoints[i].z);
+            zMax = Mathf.Max(zMax, linearReconPoints[i].z);
+        }
+
+        //And now in theory we can check sizes, move everything to the middle to maintain visual cohesion etc :)
+        Debug.Log("SpanX: " + (xMax - xMin) + " SpanZ: " + (zMax - zMin));  //This is always less than 100 units so well within our bounds
+        float offsetX = (xMax + xMin) * 0.5f;
+        float offsetZ = (zMax + zMin) * 0.5f;
+
+        for (int i = 0; i < linearReconPoints.Count; i++)
+        {
+            linearReconPoints[i] = linearReconPoints[i] - new Vector3(offsetX, 0, offsetZ);
+        }
+
+        PlayerController.Instance.transform.position = new Vector3(-offsetX, 0, -offsetZ); //Which should be the play zero, I think
+
+        ((LevelController)LevelControllerBase.Instance).AddWingmen();
+
         GenerateReconPoints(linearReconPoints);
-       
     }
 
     void GenerateReconPoints(List<Vector3> Offsets)

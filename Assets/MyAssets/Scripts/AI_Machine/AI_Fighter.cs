@@ -171,7 +171,7 @@ public class AI_Fighter : ActorController {
 	}
 
 	void handleTargets() { //to be used to see what we should be doing target wise.
-		if ((!target || targetController.bIsDead) && pattern!="FOLLOW") {
+		if ((!target || (targetController && targetController.bIsDead)) && pattern!="FOLLOW") {
 			levelLink.requestTarget(this, false, ourAircraft.AI_PlayerFocus);
 		}
 
@@ -498,12 +498,14 @@ public class AI_Fighter : ActorController {
 		}
 
 		// Ground avoidance check
-		Ray ray = new Ray(ourAircraft.transform.position, Vector3.Lerp(ourAircraft.transform.forward, -Vector3.up, 0.3f));
-		if (Physics.Raycast(ray, 7f, LevelControllerBase.Instance.GroundMask))
+		//Ray ray = new Ray(ourAircraft.transform.position, Vector3.Lerp(ourAircraft.transform.forward, -Vector3.up, 0.3f));
+		//if (Physics.Raycast(ray, 7f, LevelControllerBase.Instance.GroundMask))
+		if (gameObject.transform.position.y < -250f)	//Quick hack to make sure our AI fighter returns to battle area
 		{
 			ourAircraft.AIUpdateInput(Quaternion.Euler(Vector3.up), aircraftYaw, targetSpeed, bIsFiring);
 			return;
 		}
+		
 
 		// Update current state
 		stateMachine.Update();

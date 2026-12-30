@@ -38,7 +38,6 @@ public class BomberTargetSight : MonoBehaviour {
 		RaycastHit hit;
 		// Does the ray intersect any objects excluding the player layer
 		if (Physics.Raycast(Camera.main.transform.position, rayDir.normalized, out hit, Mathf.Infinity, bombHitMask))
-
 		{
 			//Debug.DrawRay(Camera.main.transform.position, rayDir * hit.distance, Color.yellow);
 			//Debug.Log("Did Hit");
