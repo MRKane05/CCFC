@@ -49,6 +49,6 @@ public class NGUI_ObjectTracker : MonoBehaviour {
 		RectTransformUtility.ScreenPointToLocalPointInRectangle(rectTrans, screenPos, gameCamera, out localPoint);
 
 		// Move to node
-		transform.position = localPoint; // NGUICamera.ScreenToWorldPoint(screenPos);
+		transform.localPosition = localPoint; // NGUICamera.ScreenToWorldPoint(screenPos);
 	}
 }

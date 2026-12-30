@@ -1,9 +1,15 @@
-Hint: forward/back on the right still controls overdrive/slow. You will automatically match target speed when within a good engagement distance
+Hint: forward/back on the right controls overdrive/slow. You will automatically match target speed when within a good engagement distance
 Hint: tapping triangle will select the target closest to your reticule, holding triangle down will select the best target for the mission
 Hint: you can roll manually using left/right on the right thumbstick, while forward/back controls speed
 Hint: left sholder slows time! right sholder fires
 Hint: tapping d-pad up brings up the debug log. It can be dismissed by tapping d-up again, and is useful for telling MRKane if you find a bug!
-Hint: there are bugs! Cherish your favorite because it won't be around forever!
-Hint: sometimes the game will tell you the wrong things, at the wrong time. Basically this means that I haven't got around to completing that particular part
-Hint: unsurprisingly most of this game is placeholder! I'm making it ugly and good, before I make it pretty
-Hint: for $1 per month you can join the Patreon, https://www.patreon.com/MRKane005,  and get involved, get the latest builds, and get on the exclusive Discord channel!
+Note: there are bugs! Cherish your favorite because it won't be around forever!
+Note: sometimes the game will tell you the wrong things, at the wrong time. Basically this means that I haven't got around to completing that particular part
+Note: unsurprisingly most of this game is placeholder! I'm making it ugly and good, before I make it pretty
+Remember: for $1 per month you can join the Patreon, https://www.patreon.com/MRKane005,  and get involved, get the latest builds, and get on the exclusive Discord channel!
+Hint: in this game you bounce when you crash! That doesn't mean it won't hurt however...
+Hint: aim at the target indicator to fire intercepting shots at enemy aircraft, or don't, I can't tell you how to play
+Note: Pause menus are planned in the near future - they're just not crucial to operation. As are options and settings, those too!
+Hint: You can cycle through targets by swiping left/right on the target view in the lower right, and swiping down will target the aircraft attacking you
+Hint: pressing forward on the off-stick will turbo your aircraft, and holding back will slow it, plus you turn faster while going slow!
+Hint: holding back on the off-stick will slow your fighter and improve your turning speed!
