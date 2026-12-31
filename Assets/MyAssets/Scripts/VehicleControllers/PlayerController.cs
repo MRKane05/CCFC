@@ -145,7 +145,7 @@ public class PlayerController : ActorController {
 	public override void targetCallback(Actor newTargetController, GameObject newTarget, int flightProcess) {
 		//quick setup stuff to make sure we're all clean with the targeting.
 		if (targetController) {
-			targetController.bIsTarget=false;
+			targetController.setAsTarget(false); //.bIsTarget=false;
 		}
 
 		if (newTarget) {
@@ -153,19 +153,23 @@ public class PlayerController : ActorController {
 			//Or could do it on the radar itself...
 			if (target != newTarget)
 			{
+				//target.GetComponentInChildren<AircraftModel>().SetAsTarget(false);
 				//we'll need to rig up the different parts. Not totally sure how it'll all mesh together.
 				target = newTarget;
 				targetController = newTargetController;
-				targetController.bIsTarget = true; //make this into our target
+				targetController.setAsTarget(true);// = true; //make this into our target
 
 				//Debug.Log ("Got Target Callback");
 				NGUI_Base.Instance.setTarget(newTarget);
+
+				//We need to tell our target that it's targeted so that the outline can change to match and it's visible
+				//target.GetComponentInChildren<AircraftModel>().SetAsTarget(true);
 			}
 		}
 		else { //set this to the waypoint or whatever it's meant to be.
 			target = null;
 			if (targetController)
-				targetController.bIsTarget = false; //release this target
+				targetController.setAsTarget(false); //.bIsTarget = false; //release this target
 			targetController = null;
 
 			//NGUI_Base.Instance.setTarget (((LevelController)LevelControllerBase.Instance).getMissionEndGoal); //we don't really want this, the other systems should handle it
@@ -201,7 +205,7 @@ public class PlayerController : ActorController {
 			if (targetController != null) {
 				if (targetController.bIsDead && ((LevelController)LevelControllerBase.Instance).enemyList.Count == 1) { //this is the last enemy on the system
 					target = null;
-					targetController.bIsTarget = false; //cleanup
+					targetController.setAsTarget(false); //.bIsTarget = false; //cleanup
 					targetController = null;
 
 					NGUI_Base.Instance.setTarget(null);

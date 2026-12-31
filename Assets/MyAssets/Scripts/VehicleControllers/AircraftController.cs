@@ -372,18 +372,24 @@ public class AircraftController : Actor {
 			hitEffect.addHit(delay); //for actually seeing that we're hit!
 		
 	}
-	
+	public override void setAsTarget(bool bIsNowTarget)
+	{
+		base.setAsTarget(bIsNowTarget);
+		attachedModel.SetAsTarget(bIsTarget);
+	}
+
 	// Update is called once per frame
 	void Update () {
-
+		/*
 		if (ourMat) { //This is great apart from the target camera in which it looks a little odd...
+
 			if (bIsTarget) {
 				ourMat.SetColor ("_OutlineColor", Color.red);
 			}
 			else { //set the outline black...
 				ourMat.SetColor ("_OutlineColor", Color.black);
 			}
-		}
+		}*/
 
 		//Shoot our guns
 		if (bFiring && Time.time > lastCannonFireTime + cannon_refire && bCanFireCannons)

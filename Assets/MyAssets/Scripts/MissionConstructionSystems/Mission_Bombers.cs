@@ -18,6 +18,8 @@ public class Mission_Bombers : MissionConstructionBase
 
     public Range fighterSpawnHeight = new Range(30, 50);
 
+    public GameObject bomberTargetVolume;   //Basically this is where bombers will drop their bombs
+
     //Ok, so now I've got to figure out how I'd go about adding in bombers flying in formation
     //Really I'd like to have aircraft in diamond formation (even though this wasn't a thing until WW11
     float formationDistance = 20;   //This should become public for tweaking
@@ -25,6 +27,19 @@ public class Mission_Bombers : MissionConstructionBase
     float generalIncomingAngle = 0;
 
     BaseGenerator ourBaseGenerator;
+
+    //ourBaseGenerator used to be assigned in the (now commented-out) base building block of DoMissionSetup,
+    //so it's null unless a BaseGenerator sits on this object. Until base building is back, fall back to the
+    //map centre, which is where the photo points and base defence fighters are already placed.
+    Vector3 BaseCentre
+    {
+        get
+        {
+            if (!ourBaseGenerator)
+                ourBaseGenerator = gameObject.GetComponent<BaseGenerator>();
+            return ourBaseGenerator ? ourBaseGenerator.BaseCenterPoint : Vector3.zero;
+        }
+    }
 
     //public int totalBombers = 0;    //Will be set at start of mission
 
@@ -63,14 +78,17 @@ public class Mission_Bombers : MissionConstructionBase
 
         generalIncomingAngle = Random.Range(0, 360);
 
-        StartCoroutine(DoMissionSetup());
+        //StartCoroutine(DoMissionSetup());
+        DoMissionSetup();
     }
 
-    public IEnumerator DoMissionSetup()
+    public void DoMissionSetup()
     {
         //We should kick by having the LevelController load a terrain to have this happen in
         //Setup terrain with any extras we want
         //Pick a starting location
+        //Disable the base setup stuff
+        /*
         if (!ourBaseGenerator)
         {
             ourBaseGenerator = gameObject.GetComponent<BaseGenerator>();
@@ -82,6 +100,7 @@ public class Mission_Bombers : MissionConstructionBase
 
         //Assign points to the buildings to reflect in mission score
         ourBaseGenerator.setBaseBuildingsPoints(BombingTeam == enBombingTeam.ENEMY, ourBaseGenerator.baseParent);
+        */
 
         float photoRadius = 100f;
         int BasePhotos = Random.Range(0, 15);
@@ -91,9 +110,9 @@ public class Mission_Bombers : MissionConstructionBase
             {
                 //Scatter some recon points above the base for the player to collect as little additional extras
                 Vector3 picPoint = new Vector3(Random.Range(-photoRadius, photoRadius), 0, Random.Range(-photoRadius, photoRadius));
-                picPoint += ourBaseGenerator.baseCenter;
+                //picPoint += ourBaseGenerator.baseCenter;
                 picPoint = LevelControllerBase.Instance.getTerrainHeightAtPoint(picPoint);
-                picPoint += Vector3.up * Random.Range(10f, 60f);
+                picPoint += Vector3.up * Random.Range(-10f, 10f);
                 GameObject newPhotoObject = Instantiate(LevelPickupManager.Instance.PhotoPositionPrefab, picPoint, Quaternion.identity) as GameObject;
 
             }
@@ -118,7 +137,7 @@ public class Mission_Bombers : MissionConstructionBase
             currentSpawnIn += 3f * i * Random.Range(15f, 35f);   //Really the spawn in range is speed by time, and it'll also vary depending on this being an escort or defense
             int bombersInGroup = Random.Range(1,4);  //This needs to really put down our expected number of bombers...
             numBombers += bombersInGroup;
-            AddTargetBombers(ourBaseGenerator.getBomberTarget(), currentSpawnIn, bombersInGroup);
+            AddTargetBombers(bomberTargetVolume.transform.position + new Vector3(Random.Range(-15f, 15f), 0f, Random.Range(-15, 15)), currentSpawnIn, bombersInGroup);
         }
 
 
@@ -134,12 +153,13 @@ public class Mission_Bombers : MissionConstructionBase
         //Ok new idea. We need to add bombers in a way that they'll be flying over in waves. The mission is complete if all bombers are downed, or when all payloads are cleared
 
         //And the base itself could do with a flight of aircraft to cover it (we need to get guns down for this operation)
-        ((LevelController)LevelControllerBase.Instance).AddFighterFlight(LevelController.Instance.getTerrainHeightAtPoint(ourBaseGenerator.BaseCenterPoint), fighterSpawnHeight.GetRandom(), 20f, Random.Range(2, 4), BombingTeam == enBombingTeam.PLAYER ? 1 : 0); //These are for base defense
+        
+        ((LevelController)LevelControllerBase.Instance).AddFighterFlight(Vector3.zero, fighterSpawnHeight.GetRandom(), 20f, Random.Range(2, 4), BombingTeam == enBombingTeam.PLAYER ? 1 : 0); //These are for base defense
 
         
         if (BombingTeam == enBombingTeam.ENEMY)
         {
-            ((LevelController)LevelControllerBase.Instance).SetPlayerPosition(ourBaseGenerator.BaseCenterPoint + Vector3.up * fighterSpawnHeight.GetRandom(), generalIncomingAngle + 180f);
+            ((LevelController)LevelControllerBase.Instance).SetPlayerPosition(BaseCentre + Vector3.up * fighterSpawnHeight.GetRandom(), generalIncomingAngle + 180f);
             //We really should give the player a few wingmen
             ((LevelController)LevelControllerBase.Instance).AddWingmen();
 
@@ -255,6 +275,7 @@ public class Mission_Bombers : MissionConstructionBase
         }
 
         bomberGroupLocations.Add(averagePosition);
+
     }
 
 
@@ -288,7 +309,7 @@ public class Mission_Bombers : MissionConstructionBase
             if (((LevelController)LevelControllerBase.Instance).enemyList.Count < nextMinSpawnCount && Time.time - levelStartTime > 5f) //Make sure that we give everything a breath before we're into it. This might be modified for storytelling reasons
             {
                 nextMinSpawnCount = Random.Range(2, 6); //This should reflect the number of bombers in our flight in order to balance difficulty
-                ((LevelController)LevelControllerBase.Instance).AddFighterFlight(LevelController.Instance.getTerrainHeightAtPoint(ourBaseGenerator.BaseCenterPoint), fighterSpawnHeight.GetRandom(), 20f, Random.Range(2, 4), 1); //These are for base defense
+                ((LevelController)LevelControllerBase.Instance).AddFighterFlight(LevelController.Instance.getTerrainHeightAtPoint(BaseCentre), fighterSpawnHeight.GetRandom(), 20f, Random.Range(2, 4), 1); //These are for base defense
             }
         }
     }

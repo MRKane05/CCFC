@@ -91,4 +91,10 @@ public class AircraftModel : MonoBehaviour {
 		cannon_current++;
 		cannon_current = cannon_current % ourGunMP.Length;
 	}
+
+	public void SetAsTarget(bool bIsPlayerTarget)
+    {
+		if (outlineMat)
+			outlineMat.SetColor("_Color", bIsPlayerTarget ? Color.red : Color.black);
+	}
 }

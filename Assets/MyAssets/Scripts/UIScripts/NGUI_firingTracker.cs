@@ -30,13 +30,11 @@ public class NGUI_firingTracker : NGUI_ObjectTracker {
 	}
 
 	void LateUpdate () {
-		if (trackingObject != null && PlayerController.Instance != null)
-			positionObject();
-			//targetPositionObject();
+		if (trackingObject != null && playerAircraft != null)
+			targetPositionObject();
 		else
 		{ //we need to annull this objects visibility
-			foreach (Transform thisTran in transform)
-				thisTran.gameObject.SetActive(false);
+			SetVisible(false);
 		}
 	}
 
@@ -59,16 +57,7 @@ public class NGUI_firingTracker : NGUI_ObjectTracker {
 			mTargetPosition = trackingObject.transform.position; //For when we don't have an actor attached to the target.
 		}
 
-		Vector3 screenPos = gameCamera.WorldToScreenPoint(mTargetPosition);
-
-		foreach (Transform thisTran in transform) {
-			thisTran.gameObject.SetActive(screenPos.z > 0);
-		}
-		
-		screenPos.z = 0F;
-		
-		// Move to node
-		//PROBLEM: UI Script needs fixed
-		transform.position = gameCamera.ScreenToWorldPoint(screenPos);
+		//Shared placement from the base class, using the led position rather than the target itself
+		positionAtWorldPoint(mTargetPosition);
 	}
 }

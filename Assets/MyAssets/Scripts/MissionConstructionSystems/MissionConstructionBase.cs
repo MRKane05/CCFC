@@ -239,7 +239,7 @@ public class MissionConstructionBase : MonoBehaviour {
         foreach (Vector3 balloonPos in balloonPositions)
         {
             fieldSize = Mathf.Max(fieldSize,
-                Vector2.Distance(new Vector2(centroid.x, centroid.z), new Vector2(balloonPos.x, balloonPos.z)));
+            Vector2.Distance(new Vector2(centroid.x, centroid.z), new Vector2(balloonPos.x, balloonPos.z)));
         }
 
         //PROBLEM: Need to have something to control Ack Ack zones going down, but for now lets just make it into a random

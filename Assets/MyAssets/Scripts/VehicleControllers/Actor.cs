@@ -405,4 +405,9 @@ public class Actor : MonoBehaviour {
     }
 
 	#endregion
+	public virtual void setAsTarget(bool bIsNowTarget)
+	{
+		bIsTarget = bIsNowTarget;
+	}
+
 }

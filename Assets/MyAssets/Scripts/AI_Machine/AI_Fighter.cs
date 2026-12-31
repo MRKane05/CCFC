@@ -171,13 +171,30 @@ public class AI_Fighter : ActorController {
 	}
 
 	void handleTargets() { //to be used to see what we should be doing target wise.
-		if ((!target || (targetController && targetController.bIsDead)) && pattern!="FOLLOW") {
-			levelLink.requestTarget(this, false, ourAircraft.AI_PlayerFocus);
+		if (!levelLink)
+        {
+			GameObject levelControllerGO = GameObject.FindGameObjectWithTag("LevelController");
+			if (levelControllerGO)
+			{
+				levelLink = levelControllerGO.GetComponent<LevelController>();
+			} else
+            {
+				Debug.LogError("Cannot get link to LevelControllerGO");
+            }
 		}
 
-		//will need to extend this a little for misbehaving players (killing pilots)
-		if (targetController!=null && targetController.bIsDead) {//cycle on if we've shot this down
-			levelLink.requestTarget(this, false);
+		if (levelLink)
+		{
+			if ((!target || (targetController && targetController.bIsDead)) && pattern != "FOLLOW")
+			{
+				levelLink.requestTarget(this, false, ourAircraft.AI_PlayerFocus);
+			}
+
+			//will need to extend this a little for misbehaving players (killing pilots)
+			if (targetController != null && targetController.bIsDead)
+			{//cycle on if we've shot this down
+				levelLink.requestTarget(this, false);
+			}
 		}
 	}
 	
