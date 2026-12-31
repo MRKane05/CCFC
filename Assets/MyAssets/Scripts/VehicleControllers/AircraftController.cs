@@ -293,7 +293,8 @@ public class AircraftController : Actor {
 		if (attachedModel)
         {
 			attachedModel.DoVehicleSetup(this);
-			attachedModel.setAircraftColor(aircraftColor[Random.Range(0, aircraftColor.Count)]);
+			//PROBLEM: Need to figure out a better way to do the different aircraft colors
+			//attachedModel.setAircraftColor(aircraftColor[Random.Range(0, aircraftColor.Count)]);
         }
 		
 	}

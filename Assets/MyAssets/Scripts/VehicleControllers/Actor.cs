@@ -351,7 +351,6 @@ public class Actor : MonoBehaviour {
 	{
 
 		//the pullSpeed needs graded according to the distance to/from where we want to be...
-
 		pullSpeed *= Mathf.Clamp01((transform.position - targetLoc).magnitude); //should be an easy switch
 
 		//Basically gives the AI a helping hand to catch up to it's designated target, and keeps a status quo when it's at the cofrect point

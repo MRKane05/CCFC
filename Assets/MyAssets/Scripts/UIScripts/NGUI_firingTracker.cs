@@ -30,9 +30,11 @@ public class NGUI_firingTracker : NGUI_ObjectTracker {
 	}
 
 	void LateUpdate () {
-		if (trackingObject!=null && PlayerController.Instance!=null)
-			targetPositionObject();
-		else { //we need to annull this objects visibility
+		if (trackingObject != null && PlayerController.Instance != null)
+			positionObject();
+			//targetPositionObject();
+		else
+		{ //we need to annull this objects visibility
 			foreach (Transform thisTran in transform)
 				thisTran.gameObject.SetActive(false);
 		}
@@ -69,6 +71,4 @@ public class NGUI_firingTracker : NGUI_ObjectTracker {
 		//PROBLEM: UI Script needs fixed
 		transform.position = gameCamera.ScreenToWorldPoint(screenPos);
 	}
-
-
 }

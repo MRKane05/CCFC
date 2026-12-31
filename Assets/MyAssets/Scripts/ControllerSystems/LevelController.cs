@@ -758,7 +758,7 @@ public class LevelController : LevelControllerBase {
 	public void SetPlayerPosition(Vector3 toThis, float playerHeading)
     {
 		//Going to need to sort out our camera too
-		//playerAircraft.transform.position = toThis;
+		playerAircraft.transform.position = toThis;
 		playerAircraft.transform.eulerAngles = new Vector3(0, playerHeading + 180f, 0);
 	}
 	
@@ -794,8 +794,8 @@ public class LevelController : LevelControllerBase {
 		
 		//We need to add a player. Not sure about positional stuff yet.
 		playerAircraft = Instantiate(prefabManager.Instance.returnPlayerPrefab()) as GameObject;
-		
-		playerAircraft.transform.position = new Vector3(0, 60, 0); //for now that'll work.
+
+		playerAircraft.transform.position = Vector3.zero; // new Vector3(0, 60, 0); //for now that'll work.
 		
 		//link the camera to the player
 		levelCameraController.ownerAircraft = playerAircraft;

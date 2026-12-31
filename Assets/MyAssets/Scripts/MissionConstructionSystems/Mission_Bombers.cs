@@ -125,7 +125,7 @@ public class Mission_Bombers : MissionConstructionBase
         //Position our player accordingly
         if (BombingTeam == enBombingTeam.PLAYER)
         {
-            ((LevelController)LevelControllerBase.Instance).SetPlayerPosition(bomberGroupLocations[Random.Range(0, bomberGroupLocations.Count)] + Vector3.up * 10f + Quaternion.AngleAxis(generalIncomingAngle, Vector3.up) * Vector3.forward * 30f, generalIncomingAngle);
+            ((LevelController)LevelControllerBase.Instance).SetPlayerPosition(bomberGroupLocations[Random.Range(0, bomberGroupLocations.Count)] +  Quaternion.AngleAxis(generalIncomingAngle, Vector3.up) * Vector3.forward * 30f, generalIncomingAngle);
             //We really should give the player a few wingmen
             ((LevelController)LevelControllerBase.Instance).AddWingmen();
         }

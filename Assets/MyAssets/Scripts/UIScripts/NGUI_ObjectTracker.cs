@@ -40,9 +40,10 @@ public class NGUI_ObjectTracker : MonoBehaviour {
 		// Get screen location of node
 		Vector3 screenPos = gameCamera.WorldToScreenPoint(trackingObject.transform.position);
 
-
+		/*
 		foreach (Transform thisTran in transform)
 			thisTran.gameObject.SetActive(screenPos.z > 0);
+		*/
 
 		screenPos.z = 0F;
 		Vector2 localPoint;

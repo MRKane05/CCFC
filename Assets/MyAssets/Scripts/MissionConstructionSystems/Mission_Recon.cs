@@ -14,6 +14,12 @@ public class Mission_Recon : MissionConstructionBase {
 
     bool bMissionConcluding = false;
 
+    //The root of the player aircraft. PlayerController.Instance.transform is a child of it, not the aircraft itself.
+    Transform PlayerAircraftTransform
+    {
+        get { return PlayerController.Instance.GetComponentInParent<Actor>().transform; }
+    }
+
     public override void DoStart()
     {
         base.DoStart();
@@ -66,7 +72,10 @@ public class Mission_Recon : MissionConstructionBase {
             linearReconPoints[i] = linearReconPoints[i] - new Vector3(offsetX, 0, offsetZ);
         }
 
-        PlayerController.Instance.transform.position = new Vector3(-offsetX, 0, -offsetZ); //Which should be the play zero, I think
+        //PlayerController lives on a child of the player aircraft, so moving its transform only offsets that child.
+        //Move the aircraft root (the object with the Actor/AircraftController on it) instead.
+        //PlayerAircraftTransform.position = new Vector3(-offsetX, 0, -offsetZ); //Which should be the play zero, I think
+        ((LevelController)LevelControllerBase.Instance).SetPlayerPosition(new Vector3(-offsetX, 0, -offsetZ), 0); //PROBLEM need to figure out heading for recon?
 
         ((LevelController)LevelControllerBase.Instance).AddWingmen();
 
@@ -80,7 +89,7 @@ public class Mission_Recon : MissionConstructionBase {
 
         for (int i=0; i<Offsets.Count; i++)
         {
-            Vector3 FinalPosition = LevelControllerBase.Instance.getTerrainHeightAtPoint(PlayerController.Instance.transform.position + Offsets[i]);
+            Vector3 FinalPosition = LevelControllerBase.Instance.getTerrainHeightAtPoint(PlayerAircraftTransform.position + Offsets[i]);
             FinalPosition += Vector3.up * ReconHeightRange.GetRandom();
 
             GameObject newReconPoint = Instantiate(ReconPointPrefab, FinalPosition, Quaternion.identity) as GameObject;

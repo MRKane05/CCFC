@@ -54,7 +54,7 @@ public class MissionEventsManager : MonoBehaviour {
 
 		//We're going to want to re-position our player to keep up with the location
 		Vector3 newPlayerPos = centerPoint + new Vector3(Random.Range(-200, 200), 0, Random.Range(-200, 200));
-		PlayerController.Instance.ourAircraft.transform.position = getTerrainHeightAtPoint(newPlayerPos) + Vector3.up * Random.Range(10f, 50f);
+		PlayerController.Instance.ourAircraft.transform.position = Vector3.zero; // getTerrainHeightAtPoint(newPlayerPos) + Vector3.up * Random.Range(10f, 50f);
 
 	}
 

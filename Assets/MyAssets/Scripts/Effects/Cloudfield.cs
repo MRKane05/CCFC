@@ -45,6 +45,7 @@ public class Cloudfield : MonoBehaviour {
                     }
                     newCloud.isStatic = true;
                     validPositionFound = true;
+                    newCloud.isStatic = true; //So that this won't take it's pound of flesh
                     break;
                 }
             }
@@ -62,7 +63,7 @@ public class Cloudfield : MonoBehaviour {
         float x = Random.Range(-cloudFieldSpan.x, cloudFieldSpan.x);
         float y = Random.Range(-cloudFieldSpan.y, cloudFieldSpan.y);
         float z = Random.Range(-cloudFieldSpan.z, cloudFieldSpan.z);
-        return transform.position + new Vector3(x, 0f, z);
+        return transform.position + new Vector3(x, y, z);
     }
 
     bool IsPositionValid(Vector3 candidate, float minDistanceSqr)
